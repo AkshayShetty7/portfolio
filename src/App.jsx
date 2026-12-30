@@ -324,7 +324,7 @@ export default function Portfolio() {
             <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)] gap-10 xl:gap-16 items-center">
               <div>
                 <h1 className="font-display text-[2.6rem] leading-[1.1] sm:text-6xl sm:leading-[1.05] tracking-tight max-w-2xl">
-                  Building useful AI systems with Generative AI, RAG and machine learning.
+                  Building AI systems with Generative AI, RAG and machine learning.
                 </h1>
 
                 <p className="text-[#54545A] text-lg leading-relaxed max-w-xl mt-6">

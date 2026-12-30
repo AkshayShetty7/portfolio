@@ -5,710 +5,669 @@ import {
   Linkedin,
   ExternalLink,
   Download,
-  Code,
-  Cpu,
-  Database,
-  Globe,
+  ArrowUpRight,
   X,
   Menu,
-  BookOpen,
+  Code,
+  Database,
+  Brain,
+  Cpu,
+  Globe,
   BarChart3,
   FileSpreadsheet,
   TrendingUp,
-  Brain,
   Sigma,
 } from "lucide-react";
+
+/*
+  Font setup:
+  Add this to your index.html <head> (or your global CSS) for best results —
+  a <style> fallback is also injected below so the component works standalone.
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+*/
+
+const NAV_ITEMS = [
+  { id: "home", label: "Index" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "blogs", label: "Writing" },
+  { id: "resume", label: "Resume" },
+  { id: "contact", label: "Contact" },
+];
+
+const SKILLS = [
+  {
+    group: "Generative AI & RAG",
+    items: [
+      { name: "Generative AI", icon: Brain },
+      { name: "Large Language Models", icon: Globe },
+      { name: "Retrieval-Augmented Generation", icon: Database },
+      { name: "LangChain", icon: Code },
+      { name: "FAISS & Vector Search", icon: Database },
+    ],
+  },
+  {
+    group: "Machine Learning & Research",
+    items: [
+      { name: "Machine Learning", icon: Brain },
+      { name: "Deep Learning", icon: Cpu },
+      { name: "Computer Vision", icon: Globe },
+      { name: "Reinforcement Learning", icon: TrendingUp },
+      { name: "Model Evaluation", icon: Sigma },
+    ],
+  },
+  {
+    group: "Engineering & Data",
+    items: [
+      { name: "Python", icon: Code },
+      { name: "PyTorch", icon: Cpu },
+      { name: "FastAPI", icon: Code },
+      { name: "React", icon: Globe },
+      { name: "SQL", icon: Database },
+    ],
+  },
+];
+
+const PROJECTS = [
+  {
+    id: 1,
+    title: "Rice Leaf AI",
+    subtitle: "Computer Vision + RAG",
+    description:
+      "An AI-powered platform for rice leaf disease detection and farmer assistance.",
+    tech: ["EfficientNet-B3", "PyTorch", "RAG", "FAISS", "MMR", "Cross-Encoder", "Groq", "FastAPI", "React"],
+    image:
+      "/images/rice-leaf-ai.png",
+    details:
+      "Built a rice leaf disease classification workflow using EfficientNet-B3 with confidence scoring and out-of-distribution detection. Integrated a retrieval-augmented generation pipeline using FAISS, MMR retrieval, cross-encoder reranking and Groq-powered responses grounded in a curated agricultural knowledge base.",
+    link: "https://lnkd.in/g_HbfWyd",
+    demo: "https://lnkd.in/gNKbNGgd",
+  },
+  
+  {
+    id: 2,
+    title: "CRM AI Agent",
+    subtitle: "LLM + Natural-language-to-SQL",
+    description:
+      "An AI-powered CRM for querying customer data and creating personalized email campaigns using natural language.",
+    tech: ["Python", "FastAPI", "React", "SQL", "LLMs", "SendGrid"],
+    image:
+      "/images/crm-ai-analytics.png",
+    details:
+      "Developed an AI-powered CRM that accepts CSV and Excel customer datasets, translates natural-language questions into SQL, retrieves customer insights, and supports personalized email campaign generation. Includes campaign preview and sending through SendGrid, plus CSV, Excel and JSON exports.",
+    link: "https://lnkd.in/ghztYq7q",
+    demo: "https://lnkd.in/gsKYCctj",
+  },
+
+  {
+    id: 3,
+    title: "E-Commerce Customer Segmentation & Power BI Dashboard",
+    subtitle: "RFM Analysis + K-Means + Business Intelligence",
+    description:
+      "An end-to-end retail customer segmentation workflow with behavioral analysis, customer personas and an interactive Power BI dashboard.",
+    tech: ["Python", "Pandas", "Scikit-learn", "K-Means", "RFM Analysis", "PCA", "Power BI", "Data Visualization"],
+    image:
+      "https://raw.githubusercontent.com/AkshayShetty7/Customer-Segmentation-Personalized-Marketing-in-Retail/main/Screenshots/homepage.png",
+    details:
+      "Built a customer segmentation pipeline using the Online Retail dataset. Cleaned transaction data, engineered RFM and behavioral features, standardized the data, evaluated cluster counts from K=3 to K=6, and used K-Means clustering with PCA visualization. Analyzed segment profiles and translated the findings into customer personas and marketing recommendations, presented through a multi-page Power BI dashboard.",
+    link: "https://github.com/AkshayShetty7/Customer-Segmentation-Personalized-Marketing-in-Retail",
+  },
+];
+
+const BLOGS = [
+  {
+    id: 1,
+    title: "Beyond Accuracy: How ROC-AUC Reveals the True Power of Your Model",
+    excerpt:
+      "Why ROC-AUC is a better performance metric than raw accuracy, explained simply.",
+    date: "Sep 30, 2025",
+    readTime: "5 min read",
+    image:
+      "https://cdn.prod.website-files.com/660ef16a9e0687d9cc27474a/662c42679571ef35419c9968_64760779d5dc484958a3f917_classification_metrics_017-min.png",
+    tags: ["Machine Learning", "Model Evaluation", "ROC-AUC"],
+    link: "https://dev.to/akshay_shetty_686041/from-toy-boxes-to-code-a-simple-intro-to-roc-auc-omf",
+  },
+];
 
 export default function Portfolio() {
   const [activeSection, setActiveSection] = useState("home");
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedBlog, setSelectedBlog] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [formStatus, setFormStatus] = useState("");
 
-  // Smooth Scroll
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    element?.scrollIntoView({ behavior: "smooth" });
+  const scrollToSection = (id) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    setActiveSection(id);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
     setIsMenuOpen(false);
   };
 
-  // Intersection Observer
+  // Track the section nearest the top of the dedicated content scroller.
+  // This avoids IntersectionObserver switching the sidebar to the next
+  // section while the current section is still the one being viewed.
   useEffect(() => {
-    const observers = [];
-    const sections = [
-      "home",
-      "about",
-      "skills",
-      "projects",
-      "blogs",
-      "resume",
-      "contact",
-    ];
+    const scroller = document.querySelector("main[data-section-scroller]");
+    if (!scroller) return;
 
-    sections.forEach((section) => {
-      const element = document.getElementById(section);
-      if (element) {
-        const observer = new IntersectionObserver(
-          ([entry]) => {
-            if (entry.isIntersecting) {
-              setActiveSection(section);
-            }
-          },
-          { threshold: 0.5 }
-        );
-        observer.observe(element);
-        observers.push(observer);
-      }
-    });
+    const updateActiveSection = () => {
+      const scrollerTop = scroller.getBoundingClientRect().top;
+      let closestId = NAV_ITEMS[0].id;
+      let closestDistance = Number.POSITIVE_INFINITY;
 
-    return () => observers.forEach((obs) => obs.disconnect());
+      NAV_ITEMS.forEach(({ id }) => {
+        const section = document.getElementById(id);
+        if (!section) return;
+        const distance = Math.abs(section.getBoundingClientRect().top - scrollerTop);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestId = id;
+        }
+      });
+
+      setActiveSection((current) => current === closestId ? current : closestId);
+    };
+
+    scroller.addEventListener("scroll", updateActiveSection, { passive: true });
+    updateActiveSection();
+    return () => scroller.removeEventListener("scroll", updateActiveSection);
   }, []);
 
-  // Form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    const response = await fetch("https://formspree.io/f/xrbrgyyl", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
-
-    if (response.ok) {
-      setFormStatus("Message sent successfully!");
-      setFormData({ name: "", email: "", message: "" });
-    } else {
-      setFormStatus("Failed to send message. Try again.");
+    try {
+      const response = await fetch("https://formspree.io/f/xrbrgyyl", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      setFormStatus(
+        response.ok
+          ? "Message sent — thank you."
+          : "Message could not be sent. Please try again."
+      );
+      if (response.ok) setFormData({ name: "", email: "", message: "" });
+    } catch {
+      setFormStatus("Network error. Please try again or email me directly.");
     }
-
-    setTimeout(() => setFormStatus(""), 3000);
   };
 
-  // Skills
-  const skills = [
-    { name: "Python", icon: <Code className="w-6 h-6" /> },
-    { name: "SQL", icon: <Database className="w-6 h-6" /> },
-    { name: "Machine Learning", icon: <Brain className="w-6 h-6" /> },
-    { name: "Deep Learning", icon: <Cpu className="w-6 h-6" /> },
-    { name: "GenAI / LLMs", icon: <Globe className="w-6 h-6" /> },
-    { name: "Power BI", icon: <BarChart3 className="w-6 h-6" /> },
-    { name: "MS Excel", icon: <FileSpreadsheet className="w-6 h-6" /> },
-    { name: "Time Series Analysis", icon: <TrendingUp className="w-6 h-6" /> },
-    { name: "Statistics", icon: <Sigma className="w-6 h-6" /> },
-  ];
-
-  // Projects
-  const projects = [
-    {
-      id: 1,
-      title: "Customer Segmentation & Personalized Marketing (Clustering + BI)",
-      description: "ML-based customer clustering and behavior analysis",
-      tech: ["Python", "Pandas", "Matplotlib", "Scikit-learn", "Power BI"],
-      image:
-        "https://www.xsights.co.uk/wp-content/uploads/2024/05/musteri-segmentasyonu.png",
-      details:
-        "Performed RFM analysis and K-means clustering on customer transaction data. Identified 5 distinct customer segments, enabling targeted marketing campaigns that increased customer retention by 28%.",
-      link: "https://github.com/AkshayShetty7/Customer-Segmentation-Personalized-Marketing-in-Retail",
-    },
-    {
-      id: 2,
-      title: "Chronic Kidney Disease Prediction (ML Classification)",
-      description:
-        "Machine learning model predicting CKD likelihood using clinical data.",
-      tech: ["Python", "Pandas", "NumPy", "Scikit-learn", "Streamlit"],
-      image:
-        "https://www.citlprojects.com/hubfs/featured-image/analysis-of-chronic-kidney-disease-prediction-1024x683.webp",
-      details:
-        "Developed ML model with 96% accuracy using logistic regression and decision trees. Deployed via Streamlit for clinicians.",
-      link: "https://github.com/AkshayShetty7/Chronic-Kidney-Disease",
-    },
-    {
-      id: 3,
-      title: "Marketing Campaign Analysis (SQL + Power BI)",
-      description: "Optimization of marketing campaign performance.",
-      tech: ["Power BI", "SQL", "Excel"],
-      image:
-        "https://www.aimtechnologies.co/wp-content/uploads/2024/07/Campaign-Analytics-Tools.jpg",
-      details:
-        "Built automated ETL pipeline with validation checks improving reporting accuracy and reducing manual work by 70%.",
-      link: "https://github.com/AkshayShetty7/Marketing_Campaign_Analysis",
-    },
-  ];
-
-  // Blogs
-  const blogs = [
-    {
-      id: 1,
-      title: "Beyond Accuracy: How ROC-AUC Reveals the True Power of Your Model",
-      excerpt:
-        "Learn why ROC-AUC is a better performance metric than raw accuracy...",
-      date: "Sep 30, 2025",
-      readTime: "5 min read",
-      image:
-        "https://cdn.prod.website-files.com/660ef16a9e0687d9cc27474a/662c42679571ef35419c9968_64760779d5dc484958a3f917_classification_metrics_017-min.png",
-      tags: ["Machine Learning", "Model Evaluation", "ROC-AUC", "Data Science"],
-      link: "https://dev.to/akshay_shetty_686041/from-toy-boxes-to-code-a-simple-intro-to-roc-auc-omf",
-    },
-  ];
-
   return (
-    <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-gray-100 min-h-screen font-sans">
+    <div className="min-h-screen bg-white text-[#111111]" style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+        .font-display { font-family: 'Fraunces', ui-serif, Georgia, serif; }
+        ::selection { background: #111111; color: #ffffff; }
+      `}</style>
 
       {/* ------------------------------
-      NAVIGATION
+      MOBILE TOP BAR
       ------------------------------ */}
-      <nav className="fixed top-0 w-full bg-slate-900/95 backdrop-blur-sm z-50 border-b border-slate-700/50">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-          <div className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            Portfolio
-          </div>
+      <div className="lg:hidden sticky top-0 z-50 bg-white border-b border-[#E4E4E2] flex items-center justify-between px-6 py-4">
+        <button
+          onClick={() => scrollToSection("home")}
+          className="font-display text-lg tracking-tight"
+        >
+          Akshay Shetty
+        </button>
+        <button onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu">
+          {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
 
-          {/* Desktop Menu */}
-          <div className="hidden lg:flex gap-6 xl:gap-8">
-            {["home", "about", "skills", "projects", "blogs", "resume", "contact"].map(
-              (section) => (
-                <button
-                  key={section}
-                  onClick={() => scrollToSection(section)}
-                  className={`capitalize transition-all text-sm xl:text-base whitespace-nowrap ${
-                    activeSection === section
-                      ? "text-cyan-400 font-semibold"
-                      : "text-gray-300 hover:text-cyan-300"
-                  }`}
-                >
-                  {section === "blogs" ? "My Blogs" : section}
-                </button>
-              )
-            )}
-          </div>
-
-          {/* Mobile Menu */}
-          <button
-            className="lg:hidden text-cyan-400"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <X /> : <Menu />}
-          </button>
+      {isMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-40 bg-white pt-20 px-6">
+          <nav className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item, idx) => (
+              <button
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                className="flex items-baseline gap-4 py-4 border-b border-[#E4E4E2] text-left"
+              >
+                <span className="text-xs text-[#9A9A96] tabular-nums">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span className="text-xl font-display">{item.label}</span>
+              </button>
+            ))}
+          </nav>
         </div>
+      )}
 
-        {isMenuOpen && (
-          <div className="lg:hidden bg-slate-800 border-t border-slate-700">
-            {["home", "about", "skills", "projects", "blogs", "resume", "contact"].map(
-              (section) => (
-                <button
-                  key={section}
-                  onClick={() => scrollToSection(section)}
-                  className="block w-full text-left px-6 py-3 capitalize hover:bg-slate-700 transition-colors"
-                >
-                  {section === "blogs" ? "My Blogs" : section}
-                </button>
-              )
-            )}
-          </div>
-        )}
-      </nav>
-
-      {/* ------------------------------
-      HERO
-      ------------------------------ */}
-      <section
-        id="home"
-        className="min-h-screen flex items-center justify-center px-6 pt-20 relative"
-      >
-        <div className="max-w-4xl text-center">
-          <div className="w-40 h-40 mx-auto mb-6 rounded-full overflow-hidden border-4 border-cyan-500 shadow-lg shadow-cyan-500/50">
-            <img
-              src="/akshay.jpg"
-              alt="Akshay Shetty"
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-
-          <h1 className="text-5xl md:text-7xl font-bold mb-4 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent">
-            Akshay Shetty
-          </h1>
-
-          <p className="text-3xl text-gray-300 mb-3">
-            Aspiring Data Scientist & AI/ML Enthusiast
-          </p>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-            Turning data into actionable insights through analytics and machine
-            learning.
-          </p>
-
-          <div className="mt-8 flex gap-4 justify-center">
-            <button
-              onClick={() => scrollToSection("projects")}
-              className="px-8 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold hover:shadow-lg hover:shadow-cyan-500/50"
-            >
-              View Projects
+      <div className="lg:flex">
+        {/* ------------------------------
+        DESKTOP SIDEBAR
+        ------------------------------ */}
+        <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:w-[320px] lg:h-screen lg:sticky lg:top-0 border-r border-[#E4E4E2] px-10 py-12">
+          <div>
+            <button onClick={() => scrollToSection("home")} className="block text-left">
+              <span className="font-display text-2xl tracking-tight leading-tight whitespace-nowrap block">
+                Akshay Shetty
+              </span>
             </button>
-            <button
-              onClick={() => scrollToSection("contact")}
-              className="px-8 py-3 bg-slate-800 border-2 border-cyan-500 rounded-lg font-semibold hover:bg-slate-700"
-            >
-              Contact Me
-            </button>
+            <p className="text-sm text-[#54545A] mt-3 leading-relaxed">
+              AI Developer | Published Researcher | 2× Anthropic Claude Certified Developer | GenAI, Agentic AI & RAG 
+            </p>
+
+            <nav className="mt-12 flex flex-col gap-0.5">
+              {NAV_ITEMS.map((item, idx) => {
+                const active = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => scrollToSection(item.id)}
+                    className="group flex items-baseline gap-4 py-2 text-left"
+                  >
+                    <span
+                      className={`text-xs tabular-nums transition-colors ${
+                        active ? "text-[#111111]" : "text-[#B4B4B0]"
+                      }`}
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={`text-sm transition-colors ${
+                        active
+                          ? "text-[#111111] font-medium"
+                          : "text-[#8A8A86] group-hover:text-[#111111]"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          <div className="flex gap-6 justify-center mt-8">
+          <div className="flex items-center gap-5">
             <a
               href="https://github.com/AkshayShetty7"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-cyan-400"
+              aria-label="GitHub"
+              className="text-[#54545A] hover:text-[#111111] transition-colors"
             >
-              <Github className="w-6 h-6" />
+              <Github className="w-[18px] h-[18px]" />
             </a>
-
             <a
               href="https://www.linkedin.com/in/akshay-shetty-25b3a624a/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-cyan-400"
+              aria-label="LinkedIn"
+              className="text-[#54545A] hover:text-[#111111] transition-colors"
             >
-              <Linkedin className="w-6 h-6" />
+              <Linkedin className="w-[18px] h-[18px]" />
             </a>
-
             <a
               href="mailto:akshayshetty747@gmail.com"
-              className="text-gray-400 hover:text-cyan-400"
+              aria-label="Email"
+              className="text-[#54545A] hover:text-[#111111] transition-colors"
             >
-              <Mail className="w-6 h-6" />
+              <Mail className="w-[18px] h-[18px]" />
             </a>
           </div>
-        </div>
-      </section>
+        </aside>
 
-      {/* ------------------------------
-      ABOUT
-      ------------------------------ */}
-      <section id="about" className="min-h-screen flex items-center px-6 py-20">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-4xl font-bold mb-8 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            About Me
-          </h2>
-          <div className="bg-slate-800/50 backdrop-blur rounded-2xl p-8 border border-slate-700/50">
-            <p className="text-lg text-gray-300 mb-6">
-              I'm an aspiring Data Scientist and AI/ML Engineer skilled in
-              Python, SQL, and visualization tools like Power BI.
-            </p>
-            <p className="text-lg text-gray-300 mb-6">
-              I work with machine learning, deep learning, and BI dashboards to
-              solve real-world problems.
-            </p>
-            <p className="text-lg text-gray-300">
-              I am always exploring AI, LLMs, and advanced analytics through
-              hands-on projects.
-            </p>
-          </div>
-        </div>
-      </section>
+        {/* ------------------------------
+        MAIN CONTENT
+        ------------------------------ */}
+        <main data-section-scroller className="flex-1 min-w-0 h-[calc(100svh-65px)] overflow-y-auto overscroll-contain snap-y snap-mandatory scroll-smooth lg:h-screen">
+          {/* HOME / HERO */}
+          <section id="home" className="box-border h-[calc(100svh-65px)] min-h-[calc(100svh-65px)] lg:h-screen lg:min-h-screen snap-start snap-always overflow-y-auto px-6 lg:px-16 py-10 lg:py-16 border-b border-[#E4E4E2] flex items-center justify-center">
+            <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)] gap-10 xl:gap-16 items-center">
+              <div>
+                <h1 className="font-display text-[2.6rem] leading-[1.1] sm:text-6xl sm:leading-[1.05] tracking-tight max-w-2xl">
+                  Building useful AI systems with Generative AI, RAG and machine learning.
+                </h1>
 
-      {/* ------------------------------
-      SKILLS
-      ------------------------------ */}
-      <section id="skills" className="min-h-screen flex items-center px-6 py-20">
-        <div className="max-w-4xl mx-auto w-full">
-          <h2 className="text-4xl font-bold mb-12 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            Technical Skills
-          </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {skills.map((skill, idx) => (
-              <div
-                key={idx}
-                className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700/50 hover:border-cyan-500/50 hover:scale-105 transition-all"
-              >
-                <div className="flex flex-col items-center text-center gap-4">
-                  <div className="p-4 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg">
-                    {skill.icon}
-                  </div>
-                  <h3 className="text-xl font-semibold">{skill.name}</h3>
+                <p className="text-[#54545A] text-lg leading-relaxed max-w-xl mt-6">
+                  I develop LLM-powered applications, retrieval-augmented generation pipelines and machine learning solutions—from model development to usable web applications.
+                </p>
+
+                <div className="flex flex-wrap gap-3 mt-10">
+                  <button
+                    onClick={() => scrollToSection("projects")}
+                    className="px-6 py-3 bg-[#111111] text-white text-sm font-medium hover:bg-[#2A2A2A] transition-colors"
+                  >
+                    View projects
+                  </button>
+                  <button
+                    onClick={() => scrollToSection("contact")}
+                    className="px-6 py-3 border border-[#111111] text-sm font-medium hover:bg-[#111111] hover:text-white transition-colors"
+                  >
+                    Get in touch
+                  </button>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* ------------------------------
-      PROJECTS
-      ------------------------------ */}
-      <section
-        id="projects"
-        className="min-h-screen flex items-center px-6 py-20"
-      >
-        <div className="max-w-6xl mx-auto w-full">
-          <h2 className="text-4xl font-bold mb-12 pb-3 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            Featured Projects
-          </h2>
+              <div className="w-full max-w-[390px] mx-auto lg:ml-auto lg:mr-0 lg:translate-x-0">
+                <img
+                  src="/images/Akshay_Photo.png"
+                  alt="Akshay Shetty, AI Developer"
+                  className="w-full aspect-[4/5] object-cover object-center grayscale-[15%] border border-[#E4E4E2]"
+                  loading="eager"
+                />
+                <p className="mt-3 text-xs tracking-wide text-[#8A8A86] uppercase">
+                  Akshay Shetty · AI Developer
+                </p>
+              </div>
+            </div>
+          </section>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {projects.map((project) => (
-              <div
-                key={project.id}
-                className="bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50 hover:border-cyan-500/50 hover:shadow-xl hover:shadow-cyan-500/20 transition-all relative group"
-              >
-                {/* Entire card opens modal */}
-                <div
+          {/* ABOUT */}
+          <section id="about" className="box-border h-[calc(100svh-65px)] min-h-[calc(100svh-65px)] lg:h-screen lg:min-h-screen snap-start snap-always overflow-y-auto px-6 lg:px-16 py-10 lg:py-16 border-b border-[#E4E4E2] flex flex-col items-center justify-center">
+            <SectionLabel index="01" label="About" />
+            <div className="w-full max-w-5xl mx-auto grid sm:grid-cols-[1fr_2fr] gap-8 mt-6">
+              <h2 className="font-display text-2xl sm:text-3xl tracking-tight">
+                Research-driven AI. Built for real use.
+              </h2>
+              <div className="space-y-5 text-[#33333A] text-[1.05rem] leading-relaxed max-w-xl">
+                <p>
+                  I build Generative AI applications, RAG pipelines and agentic workflows using Python, LangChain, vector search and modern LLM platforms.
+                </p>
+                <p>
+                 Anthropic Claude Certified Developer (Foundations), with hands-on project experience across LLM applications, retrieval and AI-assisted workflows.
+                </p>
+                <p>
+                  Co-author of a peer-reviewed research paper published in Scientific Reports on explainable, resilience-based reinforcement learning for laboratory-scale batch reactor control.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* SKILLS */}
+          <section id="skills" className="box-border h-[calc(100svh-65px)] min-h-[calc(100svh-65px)] lg:h-screen lg:min-h-screen snap-start snap-always overflow-y-auto px-6 lg:px-16 py-10 lg:py-16 border-b border-[#E4E4E2] flex flex-col items-center justify-center">
+            <SectionLabel index="02" label="Skills" />
+            <div className="w-full max-w-5xl mx-auto grid sm:grid-cols-3 gap-x-8 gap-y-10 mt-6">
+              {SKILLS.map((group) => (
+                <div key={group.group}>
+                  <h3 className="text-sm font-medium text-[#8A8A86] mb-4">{group.group}</h3>
+                  <ul className="space-y-3">
+                    {group.items.map(({ name, icon: Icon }) => (
+                      <li key={name} className="flex items-center gap-3">
+                        <Icon className="w-4 h-4 text-[#111111] flex-shrink-0" strokeWidth={1.6} />
+                        <span className="text-[15px] text-[#222226]">{name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* PROJECTS */}
+          <section id="projects" className="box-border h-[calc(100svh-65px)] min-h-[calc(100svh-65px)] lg:h-screen lg:min-h-screen snap-start snap-always overflow-y-auto px-6 lg:px-16 py-10 lg:py-16 border-b border-[#E4E4E2] flex flex-col items-center justify-center">
+            <SectionLabel index="03" label="Projects" />
+            <div className="w-full max-w-5xl mx-auto mt-6 divide-y divide-[#E4E4E2] border-t border-[#E4E4E2]">
+              {PROJECTS.map((project) => (
+                <button
+                  key={project.id}
                   onClick={() => setSelectedProject(project)}
-                  className="cursor-pointer"
+                  className="group w-full flex items-center gap-6 py-6 text-left"
                 >
-                  <div className="relative h-48 overflow-hidden">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 overflow-hidden border border-[#E4E4E2] bg-[#F6F6F5]">
                     <img
                       src={project.image}
-                      alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      alt=""
+                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 opacity-60" />
                   </div>
-
-                  <div className="p-6 pb-16">
-                    <h3 className="text-xl font-bold mb-2 group-hover:text-cyan-400 transition-colors">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-[#8A8A86] mb-1">{project.subtitle}</p>
+                    <h3 className="font-display text-lg sm:text-xl leading-snug group-hover:underline decoration-[#B4B4B0] underline-offset-4">
                       {project.title}
                     </h3>
-                    <p className="text-gray-400 mb-4">{project.description}</p>
-
-                    <div className="flex flex-wrap gap-2">
-                      {project.tech.map((tech, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1 bg-slate-700 rounded-full text-sm text-cyan-400"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                    <p className="text-sm text-[#54545A] mt-1 hidden sm:block">
+                      {project.description}
+                    </p>
                   </div>
-                </div>
-
-                {/* Button – does NOT trigger modal */}
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="absolute bottom-4 right-4 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-sm font-semibold rounded-lg shadow-md hover:shadow-cyan-500/40 transition-all"
-                >
-                  View Project
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------
-      PROJECT MODAL
-      ------------------------------ */}
-      {selectedProject && (
-        <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6"
-          onClick={() => setSelectedProject(null)}
-        >
-          <div
-            className="bg-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-700"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative h-64">
-              <img
-                src={selectedProject.image}
-                alt={selectedProject.title}
-                className="w-full h-full object-cover"
-              />
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="absolute top-4 right-4 p-2 bg-slate-900/80 rounded-full"
-              >
-                <X />
-              </button>
+                  <ArrowUpRight className="w-5 h-5 text-[#B4B4B0] group-hover:text-[#111111] transition-colors flex-shrink-0" />
+                </button>
+              ))}
             </div>
+          </section>
 
-            <div className="p-8">
-              <h3 className="text-3xl font-bold mb-4 text-cyan-400">
-                {selectedProject.title}
-              </h3>
-              <p className="text-gray-300 mb-6 leading-relaxed">
-                {selectedProject.details}
+          {/* BLOGS */}
+          <section id="blogs" className="box-border h-[calc(100svh-65px)] min-h-[calc(100svh-65px)] lg:h-screen lg:min-h-screen snap-start snap-always overflow-y-auto px-6 lg:px-16 py-10 lg:py-16 border-b border-[#E4E4E2] flex flex-col items-center justify-center">
+            <SectionLabel index="04" label="Writing" />
+            <div className="w-full max-w-5xl mx-auto mt-6 divide-y divide-[#E4E4E2] border-t border-[#E4E4E2]">
+              {BLOGS.map((blog) => (
+                <button
+                  key={blog.id}
+                  onClick={() => setSelectedBlog(blog)}
+                  className="group w-full flex items-center gap-6 py-6 text-left"
+                >
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 overflow-hidden border border-[#E4E4E2] bg-[#F6F6F5]">
+                    <img
+                      src={blog.image}
+                      alt=""
+                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-[#8A8A86] mb-1">
+                      {blog.date} · {blog.readTime}
+                    </p>
+                    <h3 className="font-display text-lg sm:text-xl leading-snug group-hover:underline decoration-[#B4B4B0] underline-offset-4">
+                      {blog.title}
+                    </h3>
+                  </div>
+                  <ArrowUpRight className="w-5 h-5 text-[#B4B4B0] group-hover:text-[#111111] transition-colors flex-shrink-0" />
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* RESUME */}
+          <section id="resume" className="box-border h-[calc(100svh-65px)] min-h-[calc(100svh-65px)] lg:h-screen lg:min-h-screen snap-start snap-always overflow-y-auto px-6 lg:px-16 py-10 lg:py-16 border-b border-[#E4E4E2] flex flex-col items-center justify-center">
+            <SectionLabel index="05" label="Resume" />
+            <div className="w-full max-w-5xl mx-auto mt-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
+              <p className="text-[#54545A] text-[1.05rem] leading-relaxed max-w-md">
+                A complete summary of my experience, education, and projects — one
+                PDF, kept current.
               </p>
+              <a
+                href="/Resume.pdf?v=3"
+                download="Resume.pdf"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] text-white text-sm font-medium hover:bg-[#2A2A2A] transition-colors flex-shrink-0 w-fit"
+              >
+                <Download className="w-4 h-4" />
+                Download resume
+              </a>
+            </div>
+          </section>
 
-              <div className="flex flex-wrap gap-2 mb-6">
-                {selectedProject.tech.map((tech, idx) => (
-                  <span
-                    key={idx}
-                    className="px-4 py-2 bg-slate-700 rounded-full text-cyan-400"
-                  >
-                    {tech}
-                  </span>
-                ))}
+          {/* CONTACT */}
+          <section id="contact" className="box-border h-[calc(100svh-65px)] min-h-[calc(100svh-65px)] lg:h-screen lg:min-h-screen snap-start snap-always overflow-y-auto px-6 lg:px-16 py-10 lg:py-16 flex flex-col items-center justify-center">
+            <SectionLabel index="06" label="Contact" />
+            <h2 className="font-display text-2xl sm:text-3xl tracking-tight mt-6 w-full max-w-5xl">
+              Interested in GenAI, applied machine learning or research collaboration? Let’s connect.
+            </h2>
+
+            <form onSubmit={handleSubmit} className="mt-10 w-full max-w-2xl space-y-8">
+              <FormField
+                label="Name"
+                type="text"
+                value={formData.name}
+                onChange={(v) => setFormData({ ...formData, name: v })}
+              />
+              <FormField
+                label="Email"
+                type="email"
+                value={formData.email}
+                onChange={(v) => setFormData({ ...formData, email: v })}
+              />
+              <FormField
+                label="Message"
+                textarea
+                value={formData.message}
+                onChange={(v) => setFormData({ ...formData, message: v })}
+              />
+
+              <button
+                type="submit"
+                className="px-6 py-3 bg-[#111111] text-white text-sm font-medium hover:bg-[#2A2A2A] transition-colors"
+              >
+                Send message
+              </button>
+
+              {formStatus && <p className="text-sm text-[#54545A]">{formStatus}</p>}
+            </form>
+            <footer className="mt-auto pt-8 w-full max-w-5xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#8A8A86]">
+              <p>© 2026 Akshay Shetty. All rights reserved.</p>
+              <div className="flex gap-5 lg:hidden">
+                <a href="https://github.com/AkshayShetty7" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/akshay-shetty-25b3a624a/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="mailto:akshayshetty747@gmail.com">Email</a>
               </div>
+            </footer>
+          </section>
 
+        </main>
+      </div>
+
+      {/* PROJECT MODAL */}
+      {selectedProject && (
+        <Modal onClose={() => setSelectedProject(null)}>
+          <img src={selectedProject.image} alt="" className="w-full h-56 sm:h-64 object-cover grayscale" />
+          <div className="p-8">
+            <p className="text-xs text-[#8A8A86] mb-2">{selectedProject.subtitle}</p>
+            <h3 className="font-display text-2xl sm:text-3xl tracking-tight mb-4">
+              {selectedProject.title}
+            </h3>
+            <p className="text-[#33333A] leading-relaxed mb-6">{selectedProject.details}</p>
+            <div className="flex flex-wrap gap-2 mb-8">
+              {selectedProject.tech.map((t) => (
+                <span key={t} className="px-3 py-1 border border-[#E4E4E2] text-xs text-[#54545A]">
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-3">
               <a
                 href={selectedProject.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold text-sm"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] text-white text-sm font-medium hover:bg-[#2A2A2A] transition-colors"
               >
-                <ExternalLink className="w-4 h-4" />
-                View Project
+                <Github className="w-4 h-4" />
+                View source
               </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ------------------------------
-      BLOGS
-      ------------------------------ */}
-      <section id="blogs" className="min-h-screen flex items-center px-6 py-20">
-        <div className="max-w-6xl mx-auto w-full">
-          <h2 className="text-4xl font-bold mb-12 pb-3 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            My Blogs
-          </h2>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {blogs.map((blog) => (
-              <div
-                key={blog.id}
-                className="bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50 hover:border-cyan-500/50 hover:shadow-xl hover:shadow-cyan-500/20 transition-all relative group"
-              >
-                {/* Entire card opens modal */}
-                <div
-                  onClick={() => setSelectedBlog(blog)}
-                  className="cursor-pointer"
-                >
-                  <div className="relative overflow-hidden h-48">
-                    <img
-                      src={blog.image}
-                      alt={blog.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 opacity-60" />
-                  </div>
-
-                  <div className="p-6 pb-16">
-                    <div className="flex items-center gap-4 text-sm text-gray-400 mb-3">
-                      <span className="flex items-center gap-1">
-                        <BookOpen className="w-4 h-4" />
-                        {blog.readTime}
-                      </span>
-                      <span>{blog.date}</span>
-                    </div>
-
-                    <h3 className="text-xl font-bold mb-2 group-hover:text-cyan-400 transition-colors">
-                      {blog.title}
-                    </h3>
-
-                    <p className="text-gray-400 mb-4">{blog.excerpt}</p>
-
-                    <div className="flex flex-wrap gap-2">
-                      {blog.tags.map((tag, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1 bg-slate-700 rounded-full text-sm text-cyan-400"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* THIS button should NOT open modal */}
+              {selectedProject.demo && (
                 <a
-                  href={blog.link}
+                  href={selectedProject.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="absolute bottom-4 right-4 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-sm font-semibold rounded-lg shadow-md hover:shadow-cyan-500/40 transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 border border-[#111111] text-sm font-medium hover:bg-[#111111] hover:text-white transition-colors"
                 >
-                  Read Blog
+                  <ExternalLink className="w-4 h-4" />
+                  Live demo
                 </a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------
-      BLOG MODAL
-      ------------------------------ */}
-      {selectedBlog && (
-        <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6"
-          onClick={() => setSelectedBlog(null)}
-        >
-          <div
-            className="bg-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-700"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative h-64">
-              <img
-                src={selectedBlog.image}
-                alt={selectedBlog.title}
-                className="w-full h-full object-cover"
-              />
-              <button
-                onClick={() => setSelectedBlog(null)}
-                className="absolute top-4 right-4 p-2 bg-slate-900/80 rounded-full"
-              >
-                <X />
-              </button>
-            </div>
-
-            <div className="p-8">
-              <h3 className="text-3xl font-bold mb-2 text-cyan-400">
-                {selectedBlog.title}
-              </h3>
-
-              <div className="flex items-center gap-4 text-gray-400 mb-4">
-                <span className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4" />
-                  {selectedBlog.readTime}
-                </span>
-                <span>{selectedBlog.date}</span>
-              </div>
-
-              <p className="text-gray-300 mb-6 leading-relaxed">
-                {selectedBlog.excerpt}
-              </p>
-
-              <div className="flex flex-wrap gap-2 mb-6">
-                {selectedBlog.tags.map((tag, idx) => (
-                  <span
-                    key={idx}
-                    className="px-4 py-2 bg-slate-700 rounded-full text-cyan-400"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <a
-                href={selectedBlog.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold text-sm"
-              >
-                <ExternalLink className="w-4 h-4" />
-                Read Full Blog
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ------------------------------
-      RESUME
-      ------------------------------ */}
-      <section id="resume" className="min-h-screen flex items-center px-6 py-20">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-8 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            Resume
-          </h2>
-          <div className="bg-slate-800/50 rounded-2xl p-12 border border-slate-700/50">
-            <p className="text-lg text-gray-300 mb-8">
-              Download my complete resume to learn more about my experience and
-              education.
-            </p>
-
-            <a
-              href="/Resume.pdf?v=3"
-              download="Resume.pdf"
-              className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold text-lg"
-            >
-              <Download className="w-6 h-6" />
-              Download Resume (PDF)
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------
-      CONTACT
-      ------------------------------ */}
-      <section id="contact" className="min-h-screen flex items-center px-6 py-20">
-        <div className="max-w-4xl mx-auto w-full">
-          <h2 className="text-4xl font-bold mb-12 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            Get In Touch
-          </h2>
-
-          <div className="bg-slate-800/50 rounded-2xl p-8 border border-slate-700/50">
-            <div className="space-y-6">
-              <div>
-                <label className="block text-gray-300 mb-2 font-semibold">
-                  Name
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-gray-100"
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 mb-2 font-semibold">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-gray-100"
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 mb-2 font-semibold">
-                  Message
-                </label>
-                <textarea
-                  rows="5"
-                  value={formData.message}
-                  onChange={(e) =>
-                    setFormData({ ...formData, message: e.target.value })
-                  }
-                  className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-gray-100 resize-none"
-                />
-              </div>
-
-              <button
-                onClick={handleSubmit}
-                className="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold text-lg"
-              >
-                Send Message
-              </button>
-
-              {formStatus && (
-                <p className="text-center text-cyan-400 mt-2">{formStatus}</p>
               )}
             </div>
           </div>
-        </div>
-      </section>
+        </Modal>
+      )}
 
-      {/* ------------------------------
-      FOOTER
-      ------------------------------ */}
-      <footer className="bg-slate-900 border-t border-slate-700 py-8">
-        <div className="max-w-6xl mx-auto px-6 text-center text-gray-400">
-          <p>© 2025 Akshay Shetty. All Rights Reserved.</p>
-          <p className="mt-2">Crafted with React & Tailwind CSS</p>
-        </div>
-      </footer>
+      {/* BLOG MODAL */}
+      {selectedBlog && (
+        <Modal onClose={() => setSelectedBlog(null)}>
+          <img src={selectedBlog.image} alt="" className="w-full h-56 sm:h-64 object-cover grayscale" />
+          <div className="p-8">
+            <p className="text-xs text-[#8A8A86] mb-2">
+              {selectedBlog.date} · {selectedBlog.readTime}
+            </p>
+            <h3 className="font-display text-2xl sm:text-3xl tracking-tight mb-4">
+              {selectedBlog.title}
+            </h3>
+            <p className="text-[#33333A] leading-relaxed mb-6">{selectedBlog.excerpt}</p>
+            <div className="flex flex-wrap gap-2 mb-8">
+              {selectedBlog.tags.map((t) => (
+                <span key={t} className="px-3 py-1 border border-[#E4E4E2] text-xs text-[#54545A]">
+                  {t}
+                </span>
+              ))}
+            </div>
+            <a
+              href={selectedBlog.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] text-white text-sm font-medium hover:bg-[#2A2A2A] transition-colors"
+            >
+              <ExternalLink className="w-4 h-4" />
+              Read full post
+            </a>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------
+Reusable pieces
+------------------------------ */
+
+function SectionLabel({ index, label }) {
+  return (
+    <div className="flex items-baseline gap-3">
+      <span className="text-xs text-[#B4B4B0] tabular-nums">{index}</span>
+      <span className="text-xs text-[#8A8A86] uppercase tracking-wide">{label}</span>
+    </div>
+  );
+}
+
+function FormField({ label, type = "text", value, onChange, textarea = false }) {
+  return (
+    <label className="block">
+      <span className="block text-xs text-[#8A8A86] mb-2">{label}</span>
+      {textarea ? (
+        <textarea
+          rows={4}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required
+          className="w-full bg-transparent border-b border-[#D4D4D2] focus:border-[#111111] outline-none py-2 text-[#111111] resize-none transition-colors"
+        />
+      ) : (
+        <input
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required
+          className="w-full bg-transparent border-b border-[#D4D4D2] focus:border-[#111111] outline-none py-2 text-[#111111] transition-colors"
+        />
+      )}
+    </label>
+  );
+}
+
+function Modal({ children, onClose }) {
+  return (
+    <div
+      className="fixed inset-0 bg-[#111111]/70 z-50 flex items-center justify-center p-4 sm:p-6"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white max-w-xl w-full max-h-[88vh] overflow-y-auto relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-white/90 border border-[#E4E4E2] hover:bg-[#111111] hover:text-white transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+        {children}
+      </div>
     </div>
   );
 }
